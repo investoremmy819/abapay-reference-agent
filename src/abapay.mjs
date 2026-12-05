@@ -1,10 +1,13 @@
 // The agent's three abilities: see its wallet, look up plans, and pay a bill. Everything that
 // moves money goes through payBill(), which enforces the spending cap before anything is signed.
 
+import { readFileSync } from "node:fs";
 import { createPublicClient, erc20Abi, formatUnits, http } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { celo } from "viem/chains";
 import { payBillViaX402, AbaPayError } from "abapay-sdk";
+
+const CLIENT = `abapay-reference-agent/${JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version}`;
 
 export const ABAPAY = process.env.ABAPAY_URL || "https://agents.abapays.com";
 
@@ -128,6 +131,8 @@ export async function payBill(details, { approve = async () => true } = {}) {
     const result = await payBillViaX402({
       signer: account(),
       selfAgent: selfAgent(),
+      // Names this agent in the User-Agent (abapay-sdk 0.5.2+), so its payments can be told apart.
+      client: CLIENT,
       baseUrl: ABAPAY,
       bill: await bill(details),
       confirm: async (offer) => {
