@@ -30,12 +30,13 @@ npm run agent -- new-wallet          # prints PRIVATE_KEY=… and an address
 1. Paste the `PRIVATE_KEY=…` line into `.env`.
 2. Send about $1 of **USDC, USD₮ or USA₮ on Celo** to the printed address (MiniPay, Valora, or any
    exchange that withdraws to Celo). You don't need CELO.
-3. Check it arrived, look at a price, then pay:
+3. Check it arrived, look at a price, then pay. Replace `0803XXXXXXX` with the real recipient's number:
+AbaPay refuses example numbers such as 08012345678 before anything is charged.
 
 ```bash
 npm run agent -- wallet
-npm run agent -- quote airtime mtn 08031234567 100     # ₦100 of MTN airtime, no payment
-npm run agent -- pay   airtime mtn 08031234567 100     # shows the price, asks, pays
+npm run agent -- quote airtime mtn 0803XXXXXXX 100     # ₦100 of MTN airtime, no payment
+npm run agent -- pay   airtime mtn 0803XXXXXXX 100     # shows the price, asks, pays
 ```
 
 The result includes the Celo transaction (`celoscan`) and AbaPay's status. Airtime arrives on
@@ -46,7 +47,7 @@ the number in seconds.
 Add `ANTHROPIC_API_KEY` to `.env`, then:
 
 ```bash
-npm run agent -- ask "buy the cheapest MTN daily data plan for 08031234567"
+npm run agent -- ask "buy the cheapest MTN daily data plan for 0803XXXXXXX"
 npm run agent -- ask "what's my balance?"
 ```
 
@@ -70,8 +71,8 @@ Options: `--token USDC|USDT|USAT`, `--phone N` (receipt phone for electricity an
 Examples:
 
 ```bash
-npm run agent -- pay data mtn-data 08031234567 --plan mtn-10mb-100
-npm run agent -- pay electricity ikeja-electric 45012345678 1000 --meter prepaid --phone 08031234567
+npm run agent -- pay data mtn-data 0803XXXXXXX --plan mtn-10mb-100
+npm run agent -- pay electricity ikeja-electric 62018834590 1000 --meter prepaid --phone 0803XXXXXXX
 npm run agent -- plans dstv
 ```
 

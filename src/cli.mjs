@@ -14,7 +14,7 @@ const HELP = `abapay-reference-agent — pay real bills on Celo through AbaPay (
   npm run agent -- plans <service>                       e.g. mtn-data, dstv
   npm run agent -- quote <category> <service> <account> [naira] [--plan CODE]
   npm run agent -- pay   <category> <service> <account> [naira] [--plan CODE] [--yes]
-  npm run agent -- ask "buy 100 naira of MTN airtime for 08031234567"
+  npm run agent -- ask "buy 100 naira of MTN airtime for 0803XXXXXXX"
 
   category: airtime | data | electricity | cable | education
   options:  --plan CODE  --token USDC|USDT|USAT  --phone N  --meter prepaid|postpaid  --yes
