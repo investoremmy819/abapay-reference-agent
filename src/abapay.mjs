@@ -11,6 +11,28 @@ const CLIENT = `abapay-reference-agent/${JSON.parse(readFileSync(new URL("../pac
 
 export const ABAPAY = process.env.ABAPAY_URL || "https://agents.abapays.com";
 
+/** This agent's ERC-8004 agentId (e.g. from 8004scan.io), or null if it isn't registered. */
+export function agentId() {
+  const id = String(process.env.ERC8004_AGENT_ID ?? "").trim();
+  if (!id) return null;
+  if (!/^\d+$/.test(id)) throw new Error("ERC8004_AGENT_ID must be a whole number, e.g. 10343.");
+  return id;
+}
+
+// abapay-sdk has no option for extra headers, so name the agent's ERC-8004 id on every request
+// to AbaPay (quotes, plans and both x402 steps) by wrapping fetch. Other hosts are untouched.
+if (agentId()) {
+  const origin = new URL(ABAPAY).origin;
+  const baseFetch = globalThis.fetch;
+  globalThis.fetch = (input, init = {}) => {
+    const url = typeof input === "string" || input instanceof URL ? String(input) : input.url;
+    if (new URL(url).origin !== origin) return baseFetch(input, init);
+    const headers = new Headers(init.headers ?? (input instanceof Request ? input.headers : undefined));
+    headers.set("X-Agent-Id", agentId());
+    return baseFetch(input, { ...init, headers });
+  };
+}
+
 // Celo mainnet stablecoins AbaPay accepts over x402 (all 6 decimals, EIP-3009). USAT is USA₮.
 export const TOKENS = {
   USDC: "0xcebA9300f2b948710d2653dD7B07f33A8B32118C",
@@ -60,7 +82,7 @@ export async function wallet() {
     const raw = await celoClient.readContract({ address: token, abi: erc20Abi, functionName: "balanceOf", args: [address] });
     balances[symbol] = formatUnits(raw, 6);
   }
-  return { address, chain: "Celo", balances, self_agent: selfAgent()?.address ?? null };
+  return { address, chain: "Celo", balances, self_agent: selfAgent()?.address ?? null, erc8004_agent_id: agentId() };
 }
 
 /** Plans for a DATA, CABLE or EDUCATION service, e.g. "mtn-data", "dstv", "waec". */

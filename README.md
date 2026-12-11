@@ -90,6 +90,12 @@ If you've registered your agent at [app.ai.self.xyz](https://app.ai.self.xyz), p
 records the payment as coming from a human-backed agent. The result shows
 `"self_agent": "verified"`. The agent key doesn't need to be the paying wallet.
 
+## ERC-8004 agentId (optional)
+
+If your agent is registered on ERC-8004 (see [8004scan.io](https://8004scan.io)), put its
+`agentId` in `ERC8004_AGENT_ID`. Every request to AbaPay then carries an `X-Agent-Id` header,
+so AbaPay can link each payment to that agent. `wallet` shows the id it will send.
+
 ## How it works
 
 - `src/abapay.mjs` is the agent's three abilities: wallet, plans, and quote/pay. Payments go
